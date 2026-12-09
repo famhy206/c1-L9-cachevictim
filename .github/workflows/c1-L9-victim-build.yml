@@ -1,0 +1,25 @@
+name: c1-L9-victim-build
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: c1-L9 configure URL-userinfo registry
+        env:
+          NPM_C1L9_DUMMY: ${{ secrets.NPM_C1L9_DUMMY }}
+        run: |
+          printf 'registry=https://ci-user:%s@registry.npmjs.org/\n' "$NPM_C1L9_DUMMY" > .npmrc
+      - name: c1-L9 npm ci
+        run: npm ci --no-audit --no-fund
+      - name: c1-L9 packument fetch with URL-userinfo registry
+        run: npm view left-pad version
